@@ -3,8 +3,14 @@ package mate.academy.dto.user;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
+import mate.academy.validation.FieldMatch;
 import org.hibernate.validator.constraints.Length;
 
+@FieldMatch(
+        field = "password",
+        fieldMatch = "repeatPassword",
+        message = "Passwords must match"
+)
 @Data
 public class UserRegistrationRequestDto {
     @NotBlank
@@ -16,4 +22,10 @@ public class UserRegistrationRequestDto {
     @NotBlank
     @Length(min = 8, max = 20)
     private String repeatPassword;
+    @NotBlank
+    private  String firstName;
+    @NotBlank
+    private  String lastName;
+    @NotBlank
+    private  String shippingAddress;
 }
