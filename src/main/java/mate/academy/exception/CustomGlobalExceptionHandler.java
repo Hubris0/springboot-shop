@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -25,28 +26,24 @@ public class CustomGlobalExceptionHandler extends ResponseEntityExceptionHandler
             HttpHeaders headers,
             HttpStatusCode status,
             WebRequest request) {
-
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("timestamp", LocalDateTime.now());
-        body.put("status", status.value());
-        List<String> mappedErrors = ex.getBindingResult()
+        List<String> errors = ex.getBindingResult()
                 .getAllErrors()
                 .stream()
                 .map(this::getErrorMessage)
                 .toList();
-        body.put("errors", mappedErrors);
-
-        return new ResponseEntity<>(body, headers, status);
+        return buildResponse(status, headers, errors);
     }
 
     @ExceptionHandler({EntityNotFoundException.class, SpecificationNotFoundException.class})
     public ResponseEntity<Object> handleNotFound(RuntimeException ex) {
-        return buildResponse(HttpStatus.NOT_FOUND, List.of(ex.getMessage()));
+        return buildResponse(HttpStatus.NOT_FOUND,
+                List.of(extractMessage(ex, "Resource not found")));
     }
 
     @ExceptionHandler(RegistrationException.class)
     public ResponseEntity<Object> handleRegistration(RegistrationException ex) {
-        return buildResponse(HttpStatus.CONFLICT, List.of(ex.getMessage()));
+        return buildResponse(HttpStatus.CONFLICT,
+                List.of(extractMessage(ex, "Registration conflict")));
     }
 
     private ResponseEntity<Object> buildResponse(HttpStatusCode status,
@@ -69,5 +66,9 @@ public class CustomGlobalExceptionHandler extends ResponseEntityExceptionHandler
             return fieldError.getField() + " " + fieldError.getDefaultMessage();
         }
         return objectError.getDefaultMessage();
+    }
+
+    private String extractMessage(Throwable ex, String defaultMessage) {
+        return Objects.requireNonNullElse(ex.getMessage(), defaultMessage);
     }
 }
