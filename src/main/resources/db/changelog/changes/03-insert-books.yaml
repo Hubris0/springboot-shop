@@ -1,0 +1,15 @@
+databaseChangeLog:
+    - changeSet:
+        id: insert-books
+        author: pjanik
+        changes:
+            - insert:
+                tableName: books
+                columns:
+                    - column: {name: author, value: "J.R.R. Tolkien"}
+                    - column: {name: cover_image, value: null}
+                    - column: {name: description, value: "Opowieść o ratowaniu świata przed pradawnym złem"}
+                    - column: {name: isbn, value: "9788380082115"}
+                    - column: {name: price, value: 69.99}
+                    - column: {name: title, value: "Władca Pierścieni Drużyna Pierścienia"}
+                    - column: {name: is_deleted, valueBoolean: false}
