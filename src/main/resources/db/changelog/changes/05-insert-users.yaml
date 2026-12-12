@@ -1,0 +1,14 @@
+databaseChangeLog:
+    - changeSet:
+        id: insert-users
+        author: pjanik
+        changes:
+            - insert:
+                tableName: users
+                columns:
+                    - column: {name: email, value: "random@gmail.com"}
+                    - column: {name: password, value: "stronkpassword"}
+                    - column: {name: first_name, value: "Bill"}
+                    - column: {name: last_name, value: "Myers"}
+                    - column: {name: shipping_address, value: "nowhere"}
+                    - column: {name: is_deleted, valueBoolean: false}
